@@ -28,13 +28,26 @@ const startSample = async (page: Page) => {
  * label. The real input is a visually hidden 1×1 element underneath the label,
  * so clicking the input directly is intercepted and never completes.
  */
-const chooseOption = async (page: Page, label: string) => {
+const optionLabel = (page: Page, label: string) => {
   const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const option = page
+  return page
     .locator('label.choice')
     .filter({ has: page.locator('.choice-label', { hasText: new RegExp(`^${escaped}$`) }) })
+}
+
+/** Picks an option that applies straight away, then confirms it is selected. */
+const chooseOption = async (page: Page, label: string) => {
+  const option = optionLabel(page, label)
   await option.click()
   await expect(option.locator('input[type="radio"]')).toBeChecked()
+}
+
+/**
+ * Picks a grid that would clear reveal progress. This opens a confirmation
+ * dialog and the radio only becomes checked once the change is confirmed.
+ */
+const requestGridChange = async (page: Page, label: string) => {
+  await optionLabel(page, label).click()
 }
 
 /** Reads the titles in the deck snapshot saved to IndexedDB (in deck order). */
@@ -310,19 +323,25 @@ test('upload valid portrait and landscape PNGs, reject invalid files, and change
   await expect(page.getByTestId('notice')).toContainText('larger than 10 MB')
   await expect(page.getByTestId('deck-count')).toContainText('2 of 12')
 
-  // Grid change resets progress after confirmation.
+  // A newly added picture starts on the default 4 by 4 grid. Changing grid
+  // resets progress only after confirmation.
   await page.getByTestId('present-button').click()
+  await expect(page.getByTestId('stage-progress')).toContainText('0 of 16 revealed')
   await page.getByTestId('tile-0').click()
   await page.getByTestId('tile-1').click()
-  await expect(page.getByTestId('stage-progress')).toContainText('2 of 9 revealed')
+  await expect(page.getByTestId('stage-progress')).toContainText('2 of 16 revealed')
   await page.getByRole('button', { name: 'Exit stage' }).click()
-  await chooseOption(page, '5 by 5 grid')
+  await requestGridChange(page, '5 by 5 grid')
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText('clears its reveal progress (2 revealed)')
   await dialog.getByRole('button', { name: 'Cancel' }).click()
-  await expect(page.getByRole('radio', { name: '3 by 3 grid' })).toBeChecked()
-  await chooseOption(page, '5 by 5 grid')
+  await expect(dialog).toHaveCount(0)
+  await expect(page.getByRole('radio', { name: '4 by 4 grid' })).toBeChecked()
+  await requestGridChange(page, '5 by 5 grid')
+  await expect(page.getByRole('dialog')).toContainText('clears its reveal progress (2 revealed)')
   await page.getByRole('button', { name: 'Change grid and clear' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('radio', { name: '5 by 5 grid' })).toBeChecked()
   await page.getByTestId('present-button').click()
   await expect(page.getByTestId('stage-progress')).toContainText('0 of 25 revealed')
 
