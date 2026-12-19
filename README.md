@@ -11,7 +11,7 @@ Uncover is a local-first, installable progressive image-reveal activity for clas
 ## Try it
 
 - **In the browser:** <https://purysho.github.io/Uncover/>
-- **On the desktop:** the front page of Uncover has one-click install buttons for Windows, macOS and Linux that link straight to the installer. You can also download from [Releases](https://github.com/purysho/Uncover/releases/latest):
+- **On the desktop:** the front page of Uncover has one-click install buttons for Windows, macOS and Linux that link straight to the installer, plus a **See it in action** gallery of real screenshots from the app (stage, editor and phone). The installer panel also stays on the main page below the workspace once you have pictures in your deck. You can also download from [Releases](https://github.com/purysho/Uncover/releases/latest):
   - `Uncover-Windows-x64.exe` (Windows 10/11, 64-bit)
   - `Uncover-macOS-arm64.dmg` (Apple Silicon)
   - `Uncover-macOS-x64.dmg` (Intel)
@@ -66,6 +66,7 @@ Requires Node.js 24 and npm.
 | `npm run verify` | Typecheck, lint, test and build |
 | `npm run test:e2e` | Browser acceptance tests (Playwright, Chromium) against `dist/` served at `/Uncover/` |
 | `npm run render:artwork` | Re-render the sample pictures and icons from `scripts/artwork/*.svg` |
+| `npm run capture:screenshots` | Re-capture the front-page gallery screenshots in `public/screenshots/` from the production build (run `npm run build` first; needs Playwright Chromium) |
 | `npm run desktop` | Build and open the Electron desktop shell |
 | `npm run desktop:smoke` | Build and run the desktop shell's self-check |
 | `npm run desktop:dist` | Build the Linux AppImage and DEB locally |
@@ -109,6 +110,8 @@ marketing/      Draft sharing posts (not published)
 ## Artwork and provenance
 
 The three built-in sample pictures and all app icons are original vector illustrations authored in `scripts/artwork/` and rendered with `@resvg/resvg-js`.
+
+The screenshots in `public/screenshots/` (`stage.jpg`, `editor.jpg`, `phone.jpg`) are real captures of the production build, taken by `scripts/capture-screenshots.mjs` with Playwright Chromium against the built-in sample pictures. Re-run `npm run capture:screenshots` after interface changes so the front-page gallery stays accurate.
 
 ## License
 

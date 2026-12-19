@@ -10,8 +10,10 @@ This file records what has actually been verified and what has not. Nothing is p
 | `npm run lint` (`eslint .`) | Pass, 0 errors, 0 warnings |
 | `npm test` (Vitest) | Pass, 67 tests in 8 files (includes installer-link and platform-detection tests) |
 | `npm run build` | Pass; CSP meta tag injected once into `dist/index.html`; `dist/sw.js` contains the content-hash cache name and precache list |
-| Worker preview | Front page: hero, **one-click installer panel** (Windows / macOS / Linux cards with "Matches this device" badge, Intel `.dmg` and `.deb` links) and privacy strip render on desktop and phone viewports with no console, page or layout errors |
-| Worker preview (earlier) | One-click sample into the stage, tile reveal and progress count, hint toggle, with no console or page errors |
+| Worker preview | Front page: hero, **one-click installer panel** (Windows / macOS / Linux cards with "Matches this device" badge, Intel `.dmg` and `.deb` links), the new **"See it in action" gallery** with three real app screenshots (`public/screenshots/stage.jpg`, `editor.jpg`, `phone.jpg`, captured from the production build by `scripts/capture-screenshots.mjs`) and the privacy strip render on desktop and phone viewports with no console, page or layout errors and no horizontal overflow |
+| Worker preview — workspace | With the sample deck open, the installer panel also renders full width below the workspace (desktop and phone, no overlap with the deck panel, no console errors) |
+| Playwright, updated tests re-run locally | `first launch…` (now also checks the three gallery images load and none fail) and `deck persists…` (now also checks the installer panel and hrefs with a deck open) pass in headless Chromium against the production build |
+| GitHub Pages site | Owner confirmed CI is green and `https://purysho.github.io/Uncover/` loads; reading the live page on 19 Dec 2026 showed the installer panel with the five direct asset links and the "Matches this device" badge. The screenshot gallery was added after that and is not yet on the live site until pushed |
 | Lockfile | `package-lock.json` regenerated against the current `package.json` |
 
 ## Not yet verified
@@ -19,11 +21,10 @@ This file records what has actually been verified and what has not. Nothing is p
 | Item | Status |
 | --- | --- |
 | Installer links actually downloading a file | **Not verified.** The links point at `https://github.com/purysho/Uncover/releases/latest/download/…`; they only download once the `v1.0.0` release with the five assets has been published by the Desktop installers workflow. |
-| `npm run test:e2e` (Playwright, 13 tests) | **Not run to completion.** Chromium downloads, but this workspace's Linux runner lacks system libraries (for example `libatk-bridge-2.0.so.0`) and installing them timed out. The suite typechecks; run it on a normal machine or let the GitHub CI `browser` job run it. |
+| `npm run test:e2e` (Playwright, 13 tests) | Owner reported CI green after the upload/grid test fix. The two tests edited for the gallery/installer checks were re-run locally today (2 passed, 2.6 s); the other 11 were last confirmed green by the owner's CI run. |
 | Answer panel / completion / timer / import-export in the live preview | Not individually confirmed in the preview tool; covered by the Playwright suite instead. |
 | `npm run desktop`, `desktop:smoke`, `desktop:dist` | Not attempted (Electron binary and packaging tools were not installed here). |
-| GitHub Pages site `https://purysho.github.io/Uncover/` | Not deployed or checked. Nothing has been pushed or tagged from this workspace. |
-| Release assets and download URLs | Do not exist yet. |
+| Release assets and download URLs | Not yet published from this workspace: the installer links only resolve once the `v1.0.0` release with the five assets exists. |
 
 ## Publishing checklist for the owner
 

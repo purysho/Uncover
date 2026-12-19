@@ -20,6 +20,7 @@
     "serve:dist": "node scripts/serve-dist.mjs",
     "verify": "npm run typecheck && npm run lint && npm test && npm run build",
     "render:artwork": "node scripts/render-artwork.mjs",
+    "capture:screenshots": "node scripts/capture-screenshots.mjs",
     "test:e2e": "playwright test",
     "desktop": "npm run build && electron .",
     "desktop:dev": "npm run build && electron .",

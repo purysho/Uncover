@@ -88,6 +88,16 @@ test('first launch at /Uncover/ shows the empty state, then one-click sample sta
   await expect(page.getByTestId('install-linux')).toHaveAttribute('href', `${releaseBase}Uncover-Linux-x64.AppImage`)
   await expect(page.getByTestId('install-linux-alt')).toHaveAttribute('href', `${releaseBase}Uncover-Linux-x64.deb`)
   await expect(page.getByTestId('downloads-pending')).toHaveCount(0)
+  // Real screenshots of the app are shown on the main page, below the installers.
+  const gallery = page.getByTestId('screenshots')
+  await expect(gallery).toBeVisible()
+  const shots = gallery.locator('img')
+  await expect(shots).toHaveCount(3)
+  await gallery.scrollIntoViewIfNeeded()
+  for (const shot of await shots.all()) {
+    await expect.poll(() => shot.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true)
+  }
+  await page.evaluate(() => window.scrollTo(0, 0))
   await page.getByTestId('play-sample').click()
 
   const stage = page.getByTestId('stage')
@@ -357,6 +367,12 @@ test('deck persists after reload, can be reordered, renamed and deleted, and cle
   await page.goto('./')
   await page.getByTestId('open-samples').click()
   await expect(page.getByTestId('deck-count')).toContainText('3 of 12')
+
+  // With a deck open, the one-click installers stay on the main page too.
+  await expect(page.getByTestId('install-panel')).toBeVisible()
+  await expect(page.getByTestId('install-windows')).toHaveAttribute('href', /Uncover-Windows-x64\.exe$/)
+  await expect(page.getByTestId('install-mac')).toHaveAttribute('href', /Uncover-macOS-(arm64|x64)\.dmg$/)
+  await expect(page.getByTestId('install-linux')).toHaveAttribute('href', /Uncover-Linux-x64\.AppImage$/)
 
   // The first sample is selected; renaming it also renames its deck buttons.
   await page.getByLabel('Title').fill('My custom title')

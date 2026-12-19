@@ -41,6 +41,17 @@ type TextField = 'title' | 'question' | 'hint' | 'answer' | 'description'
 
 const HERO_COVERED = new Set([0, 1, 2, 3, 5, 7])
 
+/**
+ * Real screenshots of the app (captured from the production build by
+ * `npm run capture:screenshots`), resolved against document.baseURI so they
+ * work at /Uncover/, at the preview root and inside the desktop shell.
+ */
+const SHOWCASE_SHOTS = [
+  { file: 'stage.jpg', alt: 'shots.stageAlt', caption: 'shots.stageCaption', width: 1280, height: 820, phone: false },
+  { file: 'editor.jpg', alt: 'shots.editorAlt', caption: 'shots.editorCaption', width: 1280, height: 820, phone: false },
+  { file: 'phone.jpg', alt: 'shots.phoneAlt', caption: 'shots.phoneCaption', width: 780, height: 1688, phone: true },
+] as const
+
 function Choice({
   name,
   value,
@@ -249,6 +260,29 @@ export function Editor(props: EditorProps) {
           </section>
 
           <InstallButtons t={t} />
+
+          <section className="shots" aria-labelledby={`${ids}-shots`} data-testid="screenshots">
+            <div className="shots-head">
+              <p className="hero-kicker">{t('shots.kicker')}</p>
+              <h2 id={`${ids}-shots`}>{t('shots.title')}</h2>
+              <p>{t('shots.body')}</p>
+            </div>
+            <div className="shots-grid">
+              {SHOWCASE_SHOTS.map((shot, index) => (
+                <figure key={shot.file} className={`shot ${shot.phone ? 'shot-phone' : 'shot-wide'}`}>
+                  <img
+                    src={new URL(`screenshots/${shot.file}`, document.baseURI).href}
+                    alt={t(shot.alt)}
+                    width={shot.width}
+                    height={shot.height}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                  />
+                  <figcaption>{t(shot.caption)}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
 
           <section className="empty-privacy">
             <span className="privacy-mark"><Icon name="check" size={18} /></span>
@@ -600,6 +634,13 @@ export function Editor(props: EditorProps) {
               )}
             </form>
           </section>
+        </div>
+      )}
+
+      {/* Kept below the workspace too, so the one-click installers stay on the main page with a deck open. */}
+      {activities.length > 0 && display && (
+        <div className="workspace-install">
+          <InstallButtons t={t} />
         </div>
       )}
 

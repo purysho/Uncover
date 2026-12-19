@@ -274,11 +274,38 @@ img { max-width: 100%; }
 :root[data-theme='dark'] .install-btn .install-icon { background: var(--amber); color: #15243a; }
 :root[data-theme='dark'] .install-btn.is-recommended .install-icon { background: var(--navy); color: #f8f5ec; }
 
+/* ---------- Editor: real app screenshots ---------- */
+.shots {
+  grid-column: 1 / -1; display: flex; flex-direction: column; gap: 18px;
+  padding: clamp(20px, 3vw, 32px); border-radius: 24px;
+  background: var(--surface); border: 1px solid var(--rule); box-shadow: var(--shadow);
+}
+.shots-head { display: flex; flex-direction: column; gap: 6px; max-width: 66ch; }
+.shots-head h2 { font-size: clamp(1.3rem, 2.1vw, 1.65rem); }
+.shots-head p:last-child { color: var(--ink-soft); font-size: 0.95rem; }
+.shots-grid {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 0.5fr);
+  gap: clamp(12px, 1.6vw, 20px); align-items: end;
+}
+.shot { margin: 0; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.shot img {
+  display: block; width: 100%; height: auto; object-fit: cover; object-position: top center;
+  border-radius: 16px; border: 2px solid var(--navy); background: #0e1a2c;
+  box-shadow: 0 18px 32px -24px rgba(10, 20, 35, 0.75);
+}
+.shot-wide img { aspect-ratio: 1280 / 820; }
+.shot-phone { justify-self: center; width: 100%; max-width: 190px; }
+.shot-phone img { aspect-ratio: 780 / 1688; border-radius: 22px; }
+.shot figcaption { font-size: 0.86rem; font-weight: 650; color: var(--ink-soft); text-align: center; }
+:root[data-theme='dark'] .shot img { border-color: #2b4767; }
+
 /* ---------- Editor: workspace ---------- */
 .workspace {
   flex: 1; display: grid; grid-template-columns: 308px minmax(0, 1fr); gap: clamp(16px, 2.4vw, 32px);
   padding: clamp(16px, 2.4vw, 30px) clamp(14px, 3vw, 36px) 40px; align-items: start;
 }
+.workspace-install { padding: 0 clamp(14px, 3vw, 36px) 40px; }
+.workspace-install .install-panel { box-shadow: var(--shadow); }
 .deck-panel {
   display: flex; flex-direction: column; gap: 12px; padding: 16px;
   background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius);
@@ -603,6 +630,9 @@ kbd {
   .hero-copy h1 { max-width: 15ch; }
   .hero-art { max-width: 540px; }
   .install-grid { grid-template-columns: 1fr; }
+  .shots-grid { grid-template-columns: 1fr; justify-items: center; }
+  .shot { width: 100%; max-width: 560px; }
+  .shot-phone { max-width: 210px; }
   .workspace { grid-template-columns: 1fr; }
   .deck-panel { position: static; max-height: none; }
   .deck-list { flex-direction: row; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }

@@ -250,6 +250,16 @@ const en = {
   'install.signing': 'Installers are unsigned for now, so Windows SmartScreen or macOS Gatekeeper may ask you to confirm.',
   'install.allDownloads': 'All downloads and SHA-256 checksums',
 
+  'shots.kicker': 'A look inside',
+  'shots.title': 'See it in action',
+  'shots.body': 'Screenshots from the app itself: a picture hidden behind tiles in the stage, the editor where you set up each activity, and the same stage on a phone.',
+  'shots.stageAlt': 'Uncover stage: the red bicycle picture partly uncovered behind dark tiles, a hint underneath and the reveal controls below.',
+  'shots.stageCaption': 'Stage: one tile at a time',
+  'shots.editorAlt': 'Uncover editor: a deck of three sample pictures, the bicycle picture preview and its settings.',
+  'shots.editorCaption': 'Editor: your deck, clues and reveal setup',
+  'shots.phoneAlt': 'Uncover on a phone: the bicycle picture partly uncovered, the hint showing, and the reveal controls arranged for touch.',
+  'shots.phoneCaption': 'Phone: tap to reveal',
+
   'sw.ready': 'A new version of Uncover is ready.',
   'sw.refresh': 'Refresh to update',
   'sw.offline': 'Offline ready. Uncover can now open without a connection.',
@@ -520,6 +530,16 @@ const zh: Dictionary = {
   'install.linuxDebAlt': '使用 Ubuntu 或 Debian？下载 .deb 安装包',
   'install.signing': '安装包目前未签名，Windows SmartScreen 或 macOS Gatekeeper 可能会请你确认。',
   'install.allDownloads': '全部下载与 SHA-256 校验和',
+
+  'shots.kicker': '界面一览',
+  'shots.title': '看看实际界面',
+  'shots.body': '以下截图都来自应用本身：演示页里藏在格子后面的图片、设置每个活动的编辑页，以及手机上的同一演示页。',
+  'shots.stageAlt': 'Uncover 演示页：红色自行车图片从深色格子后面露出了一部分，下方显示提示和揭格按钮。',
+  'shots.stageCaption': '演示：一格一格揭开',
+  'shots.editorAlt': 'Uncover 编辑页：包含三张示例图片的图片组、自行车图片预览和它的设置。',
+  'shots.editorCaption': '编辑：图片组、线索与揭格设置',
+  'shots.phoneAlt': '手机上的 Uncover：自行车图片露出了一部分，显示提示，揭格按钮适配触屏排列。',
+  'shots.phoneCaption': '手机：轻点揭开',
 
   'sw.ready': 'Uncover 有新版本可用。',
   'sw.refresh': '刷新以更新',
