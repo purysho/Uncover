@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfe0f2"/><stop offset="1" stop-color="#e6f3f8"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0553f"/><stop offset="1" stop-color="#c62e24"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8e99a6"/><stop offset="1" stop-color="#6f7b88"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#sky)"/>
+  <!-- clouds -->
+  <g fill="#ffffff" opacity=".95">
+    <ellipse cx="235" cy="128" rx="94" ry="32"/><ellipse cx="296" cy="102" rx="62" ry="34"/><ellipse cx="172" cy="112" rx="48" ry="26"/>
+    <ellipse cx="920" cy="140" rx="82" ry="28"/><ellipse cx="966" cy="118" rx="52" ry="28"/><ellipse cx="872" cy="124" rx="40" ry="22"/>
+  </g>
+  <!-- low buildings -->
+  <g fill="#a9c5d4">
+    <rect x="60" y="392" width="150" height="120" rx="6"/><rect x="990" y="372" width="140" height="140" rx="6"/>
+  </g>
+  <g fill="#d7e9f2">
+    <rect x="84" y="416" width="26" height="26" rx="4"/><rect x="132" y="416" width="26" height="26" rx="4"/><rect x="1020" y="398" width="28" height="28" rx="4"/><rect x="1070" y="398" width="28" height="28" rx="4"/>
+  </g>
+  <!-- road -->
+  <rect y="560" width="1200" height="190" fill="url(#road)"/>
+  <path d="M0 660 H1200" stroke="#f8f5ec" stroke-width="12" stroke-dasharray="70 54" opacity=".9"/>
+  <rect y="548" width="1200" height="18" fill="#c9d3da"/>
+  <!-- shadow under engine -->
+  <ellipse cx="610" cy="600" rx="430" ry="26" fill="#15243a" opacity=".28"/>
+  <!-- ladder -->
+  <g stroke="#d8e0e7" stroke-width="12" stroke-linecap="round">
+    <path d="M330 330 L842 292"/><path d="M330 360 L842 322"/>
+    <path d="M372 328 L374 356 M430 323 L432 351 M488 319 L490 347 M546 314 L548 342 M604 310 L606 338 M662 305 L664 333 M720 301 L722 329 M778 296 L780 324 M832 292 L834 320"/>
+  </g>
+  <rect x="318" y="322" width="34" height="48" rx="8" fill="#aab7c4"/>
+  <!-- engine body -->
+  <path d="M212 474 C 212 430 244 410 296 410 L 796 410 C 846 410 876 432 890 468 L 910 500 L 910 548 L 212 548 Z" fill="url(#body)"/>
+  <!-- cab front -->
+  <path d="M296 410 C 270 428 258 452 252 500 L 252 548 L 212 548 L 212 500 C 214 448 246 414 296 410 Z" fill="#b52a22" opacity=".55"/>
+  <!-- roof light -->
+  <rect x="430" y="380" width="74" height="32" rx="8" fill="#1f66c9"/>
+  <rect x="446" y="388" width="42" height="12" rx="5" fill="#8fd8ff"/>
+  <!-- windows -->
+  <rect x="280" y="440" width="96" height="62" rx="12" fill="#9fd4f2" stroke="#15243a" stroke-width="6"/>
+  <rect x="400" y="440" width="76" height="62" rx="10" fill="#9fd4f2" stroke="#15243a" stroke-width="6"/>
+  <rect x="500" y="440" width="76" height="62" rx="10" fill="#9fd4f2" stroke="#15243a" stroke-width="6"/>
+  <!-- equipment shutters -->
+  <g stroke="#8f201a" stroke-width="6" stroke-linecap="round" opacity=".75">
+    <path d="M620 440 H748 M620 460 H748 M620 480 H748 M784 440 H866 M784 460 H866 M784 480 H866"/>
+  </g>
+  <!-- yellow stripe -->
+  <rect x="258" y="514" width="646" height="20" fill="#f4c65d"/>
+  <!-- bumper and headlight -->
+  <rect x="196" y="540" width="82" height="30" rx="10" fill="#d8e0e7"/>
+  <circle cx="242" cy="506" r="16" fill="#fff3c4" stroke="#15243a" stroke-width="6"/>
+  <!-- wheels -->
+  <g>
+    <circle cx="350" cy="556" r="66" fill="#1a2330"/>
+    <circle cx="350" cy="556" r="30" fill="#aab7c4"/>
+    <circle cx="350" cy="556" r="11" fill="#15243a"/>
+  </g>
+  <g>
+    <circle cx="804" cy="556" r="66" fill="#1a2330"/>
+    <circle cx="804" cy="556" r="30" fill="#aab7c4"/>
+    <circle cx="804" cy="556" r="11" fill="#15243a"/>
+  </g>
+  <!-- wheel arches -->
+  <path d="M274 536 A78 78 0 0 1 426 536" fill="none" stroke="#8f201a" stroke-width="12" stroke-linecap="round"/>
+  <path d="M728 536 A78 78 0 0 1 880 536" fill="none" stroke="#8f201a" stroke-width="12" stroke-linecap="round"/>
+</svg>

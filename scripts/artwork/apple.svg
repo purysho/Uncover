@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf0d8"/><stop offset="1" stop-color="#f3dfb9"/>
+    </linearGradient>
+    <linearGradient id="table" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9a86c"/><stop offset="1" stop-color="#bd8850"/>
+    </linearGradient>
+    <radialGradient id="apple" cx="38%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#ff6a52"/><stop offset=".55" stop-color="#e23a2e"/><stop offset="1" stop-color="#a91f1c"/>
+    </radialGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#66b86a"/><stop offset="1" stop-color="#2f8a55"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#wall)"/>
+  <!-- soft wall light -->
+  <circle cx="930" cy="170" r="170" fill="#f4c65d" opacity=".26"/>
+  <circle cx="260" cy="220" r="120" fill="#ffffff" opacity=".35"/>
+  <!-- table -->
+  <rect y="560" width="1200" height="190" fill="url(#table)"/>
+  <rect y="560" width="1200" height="14" fill="#e8c38f"/>
+  <path d="M0 632 C 300 622 820 642 1200 626" fill="none" stroke="#a87540" stroke-width="4" opacity=".55"/>
+  <path d="M0 700 C 330 688 860 710 1200 692" fill="none" stroke="#a87540" stroke-width="4" opacity=".4"/>
+  <!-- bowl of warm light behind apple -->
+  <circle cx="600" cy="360" r="270" fill="#fff6e2" opacity=".65"/>
+  <!-- shadow -->
+  <ellipse cx="610" cy="592" rx="250" ry="34" fill="#7a4a22" opacity=".32"/>
+  <!-- apple body -->
+  <path d="M600 250
+           C 520 188 372 220 346 392
+           C 320 560 452 618 600 600
+           C 748 618 880 560 854 392
+           C 828 220 680 188 600 250 Z"
+        fill="url(#apple)"/>
+  <!-- top dimple -->
+  <path d="M552 262 C 580 280 620 280 648 262" fill="none" stroke="#8e1a18" stroke-width="14" stroke-linecap="round" opacity=".65"/>
+  <!-- highlight -->
+  <ellipse cx="468" cy="356" rx="42" ry="86" fill="#ffd7c4" opacity=".62" transform="rotate(18 468 356)"/>
+  <ellipse cx="792" cy="490" rx="26" ry="70" fill="#ff9a83" opacity=".35" transform="rotate(-24 792 490)"/>
+  <circle cx="512" cy="320" r="14" fill="#fff4ea" opacity=".8"/>
+  <!-- stalk -->
+  <path d="M600 252 C 596 216 606 182 626 156" fill="none" stroke="#6b4226" stroke-width="20" stroke-linecap="round"/>
+  <!-- leaf -->
+  <path d="M612 208 C 660 140 760 128 812 148 C 790 212 704 244 612 208 Z" fill="url(#leaf)"/>
+  <path d="M612 208 C 676 190 740 170 812 148" fill="none" stroke="#1f6b45" stroke-width="7" stroke-linecap="round"/>
+  <path d="M690 184 L706 148 M730 170 L748 142" fill="none" stroke="#1f6b45" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+</svg>

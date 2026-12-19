@@ -1,0 +1,61 @@
+appId: sh.purysho.uncover
+productName: Uncover
+copyright: Copyright © 2026 Purysho · Oliver Mclennan
+directories:
+  output: release
+  buildResources: build
+afterPack: scripts/after-pack.cjs
+files:
+  - dist/**/*
+  - electron/**/*
+  - build/icon.png
+  - package.json
+asar: true
+electronLanguages:
+  - en-GB
+  - zh-CN
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.png
+  artifactName: Uncover-Windows-x64.${ext}
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Uncover
+  uninstallDisplayName: Uncover
+mac:
+  target:
+    - target: dmg
+      arch:
+        - arm64
+    - target: dmg
+      arch:
+        - x64
+  icon: build/icon.png
+  category: public.app-category.education
+  artifactName: Uncover-macOS-${arch}.${ext}
+  hardenedRuntime: false
+  gatekeeperAssess: false
+dmg:
+  title: Uncover
+  artifactName: Uncover-macOS-${arch}.${ext}
+linux:
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: deb
+      arch:
+        - x64
+  icon: build/icon.png
+  category: Education
+  synopsis: Progressive image-reveal activities for the classroom
+  description: Cover a picture with tiles and reveal it piece by piece. Pictures stay on your device.
+  # GitHub noreply form; DEB metadata requires an email. Change to your preferred contact before release.
+  maintainer: Purysho <purysho@users.noreply.github.com>
+  artifactName: Uncover-Linux-x64.${ext}

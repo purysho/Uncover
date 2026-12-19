@@ -1,0 +1,9 @@
+{
+  "template": {
+    "slug": "react-dashboard",
+    "title": "Relay",
+    "kind": "React analytics dashboard",
+    "description": "Choose for a React dashboard, SaaS overview or analytics UI. Interactive date ranges, chart and searchable table with sample data. TSX and plain CSS, no backend."
+  },
+  "workspace": { "runtime": "worker" }
+}

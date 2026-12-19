@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfe9dd"/><stop offset="1" stop-color="#eaf4e4"/>
+    </linearGradient>
+    <linearGradient id="path" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c4dcae"/><stop offset="1" stop-color="#a9cc93"/>
+    </linearGradient>
+    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0553f"/><stop offset="1" stop-color="#cd3727"/>
+    </linearGradient>
+  </defs>
+  <!-- sky and distant greenery -->
+  <rect width="1200" height="750" fill="url(#sky)"/>
+  <circle cx="1010" cy="125" r="62" fill="#f4c65d"/>
+  <circle cx="1010" cy="125" r="86" fill="#f4c65d" opacity=".22"/>
+  <g fill="#ffffff" opacity=".92">
+    <ellipse cx="205" cy="120" rx="80" ry="28"/><ellipse cx="255" cy="98" rx="52" ry="30"/><ellipse cx="155" cy="106" rx="42" ry="24"/>
+    <ellipse cx="700" cy="150" rx="70" ry="24"/><ellipse cx="742" cy="132" rx="44" ry="24"/><ellipse cx="660" cy="138" rx="34" ry="20"/>
+  </g>
+  <g fill="#8cc3a4">
+    <ellipse cx="80" cy="570" rx="130" ry="95"/><ellipse cx="205" cy="590" rx="105" ry="78"/><ellipse cx="1110" cy="582" rx="140" ry="88"/><ellipse cx="980" cy="602" rx="95" ry="64"/>
+  </g>
+  <g fill="#6aa98c">
+    <circle cx="120" cy="560" r="26"/><circle cx="220" cy="572" r="20"/><circle cx="1075" cy="566" r="24"/><circle cx="1145" cy="590" r="20"/>
+  </g>
+  <!-- ground and path -->
+  <rect y="612" width="1200" height="138" fill="#7fb894"/>
+  <path d="M0 690 C 280 640 880 648 1200 700 L1200 750 L0 750 Z" fill="url(#path)"/>
+  <ellipse cx="590" cy="652" rx="350" ry="22" fill="#15243a" opacity=".16"/>
+  <!-- wheels -->
+  <g fill="none" stroke="#1a2330">
+    <circle cx="330" cy="490" r="142" stroke-width="24"/>
+    <circle cx="850" cy="490" r="142" stroke-width="24"/>
+  </g>
+  <g fill="none" stroke="#c9d4dd" stroke-width="5">
+    <circle cx="330" cy="490" r="126"/><circle cx="850" cy="490" r="126"/>
+    <g stroke="#e7edf2">
+      <path d="M330 364V616M204 490H456M241 401L419 579M419 401L241 579"/>
+      <path d="M270 382L390 598M390 382L270 598M217 430L443 550M443 430L217 550"/>
+      <path d="M850 364V616M724 490H976M761 401L939 579M939 401L761 579"/>
+      <path d="M790 382L910 598M910 382L790 598M737 430L963 550M963 430L737 550"/>
+    </g>
+  </g>
+  <circle cx="330" cy="490" r="22" fill="#15243a"/><circle cx="330" cy="490" r="8" fill="#f4c65d"/>
+  <circle cx="850" cy="490" r="22" fill="#15243a"/><circle cx="850" cy="490" r="8" fill="#f4c65d"/>
+  <!-- rear mudguard -->
+  <path d="M196 450 A142 142 0 0 1 455 404" fill="none" stroke="#1a2330" stroke-width="12" stroke-linecap="round" opacity=".0"/>
+  <!-- frame -->
+  <g fill="none" stroke="url(#frame)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M330 490 L565 492 L500 318 Z" stroke-width="20"/>
+    <path d="M500 318 L808 326 L565 492" stroke-width="20"/>
+    <path d="M808 326 L850 490" stroke-width="18"/>
+    <path d="M500 318 L486 282" stroke-width="18"/>
+    <path d="M808 326 L792 248" stroke-width="18"/>
+  </g>
+  <!-- seat, handlebars, bell -->
+  <path d="M430 286 C 462 272 505 272 542 286 C 532 300 458 302 430 286 Z" fill="#1a2330"/>
+  <path d="M786 248 C 812 232 842 232 864 244" fill="none" stroke="#1a2330" stroke-width="18" stroke-linecap="round"/>
+  <path d="M864 244 C 886 250 894 270 886 286" fill="none" stroke="#1a2330" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="838" cy="238" r="18" fill="#f4c65d" stroke="#15243a" stroke-width="5"/>
+  <!-- crank and pedals -->
+  <circle cx="565" cy="492" r="30" fill="#f8f5ec" stroke="#1a2330" stroke-width="7"/>
+  <path d="M565 492 L612 532" stroke="#1a2330" stroke-width="12" stroke-linecap="round"/>
+  <rect x="596" y="530" width="58" height="16" rx="7" fill="#1a2330"/>
+  <path d="M565 492 L520 452" stroke="#1a2330" stroke-width="12" stroke-linecap="round"/>
+  <rect x="480" y="438" width="50" height="15" rx="7" fill="#1a2330"/>
+  <circle cx="565" cy="492" r="8" fill="#1a2330"/>
+</svg>

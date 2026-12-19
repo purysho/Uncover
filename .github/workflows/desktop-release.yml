@@ -1,0 +1,195 @@
+name: Desktop installers
+
+# Manual dispatch builds candidate installers and uploads them as workflow
+# artifacts without publishing. Pushing a v* tag that matches package.json
+# builds the same matrix, adds SHA256SUMS.txt, and publishes one release.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  quality:
+    name: Web quality gates
+    runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Check tag matches package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json version $VERSION" >&2
+            exit 1
+          fi
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: node --check electron/main.cjs && node --check scripts/after-pack.cjs
+      - run: npm audit --omit=dev --audit-level=high
+
+  package:
+    name: Installer (${{ matrix.label }})
+    needs: quality
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows x64
+            os: windows-latest
+            platform: --win nsis --x64
+            smoke: npx electron . --smoke
+            files: |
+              release/Uncover-Windows-x64.exe
+          - label: macOS arm64
+            os: macos-latest
+            platform: --mac dmg --arm64
+            smoke: npx electron . --smoke
+            files: |
+              release/Uncover-macOS-arm64.dmg
+          - label: macOS x64
+            os: macos-15-intel
+            platform: --mac dmg --x64
+            smoke: npx electron . --smoke
+            files: |
+              release/Uncover-macOS-x64.dmg
+          - label: Linux x64
+            os: ubuntu-22.04
+            platform: --linux AppImage deb --x64
+            smoke: xvfb-run -a npx electron . --smoke --no-sandbox --disable-gpu
+            files: |
+              release/Uncover-Linux-x64.AppImage
+              release/Uncover-Linux-x64.deb
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Package desktop app
+        run: npx electron-builder ${{ matrix.platform }} --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          # Optional signing secrets; when absent the builds are unsigned and
+          # macOS is ad-hoc signed in scripts/after-pack.cjs.
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          GH_TOKEN: ''
+      - name: Smoke test the desktop renderer (unpacked app)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ runner.os }}" = "Linux" ]; then
+            UNPACKED="$(find release/linux-unpacked -maxdepth 1 -name uncover -type f | head -n 1)"
+            test -n "$UNPACKED"
+            xvfb-run -a "$UNPACKED" --smoke --no-sandbox --disable-gpu | tee smoke.log
+          elif [ "${{ runner.os }}" = "Windows" ]; then
+            UNPACKED="$(find release/win-unpacked -maxdepth 1 -name 'Uncover.exe' | head -n 1)"
+            test -n "$UNPACKED"
+            "$UNPACKED" --smoke | tee smoke.log
+          else
+            APP="$(find release/mac -maxdepth 2 -name 'Uncover.app' | head -n 1)"
+            test -n "$APP"
+            "$APP/Contents/MacOS/Uncover" --smoke | tee smoke.log
+          fi
+          grep -q '"rendered":true' smoke.log
+      - name: Verify installers exist and are non-empty
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r file; do
+            [ -n "$file" ] || continue
+            test -s "$file" || { echo "Missing or empty installer: $file" >&2; exit 1; }
+          done <<< "${{ matrix.files }}"
+      - name: Write per-platform checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p checksums
+          while IFS= read -r file; do
+            [ -n "$file" ] || continue
+            node -e "const c=require('node:crypto'),f=require('node:fs');const h=c.createHash('sha256').update(f.readFileSync(process.argv[1])).digest('hex');console.log(h+'  '+require('node:path').basename(process.argv[1]))" "$file" >> checksums/SHA256SUMS.txt
+          done <<< "${{ matrix.files }}"
+          cat checksums/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installers-${{ strategy.job-index }}
+          path: |
+            ${{ matrix.files }}
+            checksums/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload smoke log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-${{ strategy.job-index }}
+          path: smoke.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  release:
+    name: Publish GitHub Release
+    needs: [package]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Refuse to overwrite an existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists. Delete it deliberately or bump the version instead of overwriting assets." >&2
+            exit 1
+          fi
+      - uses: actions/download-artifact@v8
+        with:
+          path: collected
+          pattern: installers-*
+      - name: Collect installers and manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          find collected -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.AppImage' -o -name '*.deb' \) -exec cp {} assets/ \;
+          find collected -name 'SHA256SUMS.txt' -exec cat {} \; | sort -u > assets/SHA256SUMS.txt
+          for f in Uncover-Windows-x64.exe Uncover-macOS-arm64.dmg Uncover-macOS-x64.dmg Uncover-Linux-x64.AppImage Uncover-Linux-x64.deb SHA256SUMS.txt; do
+            test -s "assets/$f" || { echo "Required release asset missing: $f" >&2; exit 1; }
+          done
+          (cd assets && sha256sum -c SHA256SUMS.txt)
+          ls -l assets
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" assets/* \
+            --title "Uncover $GITHUB_REF_NAME" \
+            --generate-notes \
+            --verify-tag
