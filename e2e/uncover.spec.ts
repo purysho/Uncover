@@ -23,6 +23,40 @@ const startSample = async (page: Page) => {
   await expect(page.getByTestId('stage')).toBeVisible()
 }
 
+/**
+ * Picks a styled radio option the way a person does: by clicking its visible
+ * label. The real input is a visually hidden 1×1 element underneath the label,
+ * so clicking the input directly is intercepted and never completes.
+ */
+const chooseOption = async (page: Page, label: string) => {
+  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const option = page
+    .locator('label.choice')
+    .filter({ has: page.locator('.choice-label', { hasText: new RegExp(`^${escaped}$`) }) })
+  await option.click()
+  await expect(option.locator('input[type="radio"]')).toBeChecked()
+}
+
+/** Reads the titles in the deck snapshot saved to IndexedDB (in deck order). */
+const readSavedDeck = (page: Page): Promise<string[]> =>
+  page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('uncover-deck-v1')
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })
+    try {
+      const snapshot = await new Promise<{ activities?: { title: string }[] } | undefined>((resolve, reject) => {
+        const request = db.transaction('meta', 'readonly').objectStore('meta').get('snapshot')
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => reject(request.error)
+      })
+      return (snapshot?.activities ?? []).map((activity) => activity.title)
+    } finally {
+      db.close()
+    }
+  })
+
 test('first launch at /Uncover/ shows the empty state, then one-click sample starts a playable stage', async ({ page }) => {
   const failed: string[] = []
   page.on('response', (response) => {
@@ -165,44 +199,56 @@ test('arrows move focus between covered tiles and Space reveals the focused tile
 test('random mode is deterministic for a seed and reveals every tile once', async ({ page }) => {
   await page.goto('./')
   await page.getByTestId('open-samples').click()
-  await page.getByRole('radio', { name: 'Random' }).check()
-  const seed = await page.getByTestId('seed-value').textContent()
+  await chooseOption(page, 'Random')
+  const seed = ((await page.getByTestId('seed-value').textContent()) ?? '').trim()
+  expect(seed).toMatch(/^\d+$/)
   await page.getByTestId('present-button').click()
 
-  const firstTwo: string[] = []
-  for (let i = 0; i < 2; i += 1) {
+  // Reveals one tile with "Reveal next" and returns which tile was uncovered.
+  const coveredTiles = () =>
+    page.locator('.tile-button').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-tile') ?? ''))
+  const revealOne = async (expectedRevealed: number): Promise<string> => {
+    const before = await coveredTiles()
     await page.getByTestId('reveal-next').click()
-    const labels = await page.locator('.tile-button').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label')))
-    const revealedOrder = (await page.getByTestId('stage-progress').textContent()) ?? ''
-    firstTwo.push(`${revealedOrder}|${labels.slice(0, 4).join(',')}`)
+    await expect(page.getByTestId('stage-progress')).toContainText(`${expectedRevealed} of 16 revealed`)
+    const after = await coveredTiles()
+    expect(after).toHaveLength(16 - expectedRevealed)
+    const newlyRevealed = before.filter((tile) => !after.includes(tile))
+    expect(newlyRevealed).toHaveLength(1)
+    return newlyRevealed[0] ?? ''
   }
-  // Replay with the same seed after leaving and re-entering the stage.
-  await page.getByRole('button', { name: 'Exit stage' }).click()
-  await expect(page.getByTestId('seed-value')).toHaveText(seed ?? '')
-  await page.getByTestId('present-button').click()
-  const replayTwo: string[] = []
-  for (let i = 0; i < 2; i += 1) {
-    await page.getByTestId('reveal-next').click()
-    const labels = await page.locator('.tile-button').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label')))
-    const revealedOrder = (await page.getByTestId('stage-progress').textContent()) ?? ''
-    replayTwo.push(`${revealedOrder}|${labels.slice(0, 4).join(',')}`)
-  }
-  expect(replayTwo).toEqual(firstTwo)
 
-  // Finish the grid: exactly 16 reveals, each tile removed once.
-  for (let i = 2; i < 16; i += 1) await page.getByTestId('reveal-next').click()
-  await expect(page.getByTestId('stage-progress')).toContainText('16 of 16 revealed')
+  const firstRun = [await revealOne(1), await revealOne(2)]
+  expect(new Set(firstRun).size).toBe(2)
+
+  // Progress is kept when leaving the stage, so reset to replay from the start.
+  // Reset keeps the seed, so the same two tiles must come up in the same order.
+  await page.getByTestId('reset').click()
+  await expect(page.getByRole('dialog')).toContainText('The same seed is kept')
+  await page.getByRole('button', { name: 'Reset activity' }).click()
+  await expect(page.getByTestId('stage-progress')).toContainText('0 of 16 revealed')
+
+  const replay = [await revealOne(1), await revealOne(2)]
+  expect(replay).toEqual(firstRun)
+
+  // Finish the grid: all 16 tiles are revealed exactly once and the stage completes.
+  const revealedOrder = new Set<string>(replay)
+  for (let revealed = 3; revealed <= 16; revealed += 1) revealedOrder.add(await revealOne(revealed))
+  expect(revealedOrder.size).toBe(16)
+  await expect(page.locator('.tile-button')).toHaveCount(0)
   await expect(page.getByTestId('stage-complete')).toBeVisible()
   await expect(page.getByTestId('reveal-next')).toBeDisabled()
 })
 
-test('timed mode waits for Start, pauses and resumes, and stops at completion', async ({ page }) => {
+test('timed mode waits for Start, pauses, resumes and stops without a surprise restart', async ({ page }) => {
   await page.goto('./')
   await page.getByTestId('open-samples').click()
-  await page.getByRole('radio', { name: 'Timed' }).check()
+  await chooseOption(page, 'Timed')
   await page.getByLabel('Seconds between reveals').fill('3')
   await page.getByTestId('present-button').click()
 
+  // In timed mode tiles open only from the timer, so there is no manual "Reveal all".
+  await expect(page.getByTestId('reveal-all')).toHaveCount(0)
   await expect(page.getByTestId('timer-start')).toBeVisible()
   await expect(page.getByTestId('timer-status')).toContainText('Timer ready')
   await page.waitForTimeout(3600)
@@ -219,14 +265,16 @@ test('timed mode waits for Start, pauses and resumes, and stops at completion', 
   await expect(page.getByTestId('stage-progress')).toContainText('2 of 16 revealed', { timeout: 6000 })
   await page.getByTestId('timer-stop').click()
   await expect(page.getByTestId('timer-start')).toBeVisible()
+  await expect(page.getByTestId('timer-status')).toContainText('Timer ready')
+  await page.waitForTimeout(3400)
+  await expect(page.getByTestId('stage-progress')).toContainText('2 of 16 revealed')
 
-  // Reveal the rest, then confirm Undo does not silently restart the timer.
-  await page.getByTestId('reveal-all').click()
-  await expect(page.getByTestId('stage-complete')).toBeVisible()
+  // Undo after stopping leaves the timer stopped: it must not silently restart.
   await page.getByTestId('undo').click()
+  await expect(page.getByTestId('stage-progress')).toContainText('1 of 16 revealed')
   await expect(page.getByTestId('timer-start')).toBeVisible()
   await page.waitForTimeout(3400)
-  await expect(page.getByTestId('stage-progress')).toContainText('15 of 16 revealed')
+  await expect(page.getByTestId('stage-progress')).toContainText('1 of 16 revealed')
 })
 
 test('upload valid portrait and landscape PNGs, reject invalid files, and change the grid with confirmation', async ({ page }) => {
@@ -234,12 +282,15 @@ test('upload valid portrait and landscape PNGs, reject invalid files, and change
   await page.goto('./')
   await page.getByTestId('file-input').setInputFiles([
     { name: 'portrait-picture.png', mimeType: 'image/png', buffer: makePng(420, 640) },
-    { name: 'landscape-picture.png', mimeType: 'image/png', buffer: makePng(900, 480, [21, 36, 58]) },
+    { name: 'landscape-picture.png', mimeType: 'image/png', buffer: makePng(2400, 1280, [21, 36, 58]) },
   ])
   await expect(page.getByTestId('deck-count')).toContainText('2 of 12')
   await expect(page.getByTestId('save-status')).toContainText('Saved on this device')
 
-  // Large upload was resized to 1920px on its longest side.
+  // Small pictures keep their size (they are never upscaled); a large picture
+  // is shrunk to 1920 px on its longest side, keeping its aspect ratio.
+  await page.getByTestId('deck-item-0').getByRole('button').first().click()
+  await expect(page.getByText('420 × 640 pixels')).toBeVisible()
   await page.getByTestId('deck-item-1').getByRole('button').first().click()
   await expect(page.getByText('1920 × 1024 pixels')).toBeVisible()
 
@@ -265,12 +316,12 @@ test('upload valid portrait and landscape PNGs, reject invalid files, and change
   await page.getByTestId('tile-1').click()
   await expect(page.getByTestId('stage-progress')).toContainText('2 of 9 revealed')
   await page.getByRole('button', { name: 'Exit stage' }).click()
-  await page.getByRole('radio', { name: '5 by 5 grid' }).check()
+  await chooseOption(page, '5 by 5 grid')
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText('clears its reveal progress (2 revealed)')
   await dialog.getByRole('button', { name: 'Cancel' }).click()
   await expect(page.getByRole('radio', { name: '3 by 3 grid' })).toBeChecked()
-  await page.getByRole('radio', { name: '5 by 5 grid' }).check()
+  await chooseOption(page, '5 by 5 grid')
   await page.getByRole('button', { name: 'Change grid and clear' }).click()
   await page.getByTestId('present-button').click()
   await expect(page.getByTestId('stage-progress')).toContainText('0 of 25 revealed')
@@ -288,12 +339,13 @@ test('deck persists after reload, can be reordered, renamed and deleted, and cle
   await page.getByTestId('open-samples').click()
   await expect(page.getByTestId('deck-count')).toContainText('3 of 12')
 
+  // The first sample is selected; renaming it also renames its deck buttons.
   await page.getByLabel('Title').fill('My custom title')
-  await expect(page.getByTestId('save-status')).toContainText('Saved on this device')
-  await page.getByRole('button', { name: 'Move What is hiding? later' }).click()
-  await page.waitForTimeout(300)
+  await page.getByRole('button', { name: 'Move My custom title later' }).click()
+  await expect.poll(() => readSavedDeck(page)).toEqual(['A healthy snack', 'My custom title', 'Emergency!'])
 
   await page.reload()
+  await expect(page.getByTestId('save-status')).toContainText('Saved on this device')
   await expect(page.getByTestId('deck-count')).toContainText('3 of 12')
   await expect(page.getByTestId('deck-item-0')).toContainText('A healthy snack')
   await expect(page.getByTestId('deck-item-1')).toContainText('My custom title')
@@ -412,12 +464,27 @@ test('service worker is scoped to /Uncover/ and the app reloads offline', async 
 
   await page.getByTestId('play-sample').click()
   await expect(page.getByTestId('stage')).toBeVisible()
+  // Wait until the sample deck has been written to IndexedDB.
+  await expect.poll(() => readSavedDeck(page)).toHaveLength(3)
+
   await context.setOffline(true)
   await page.reload()
+  // Offline, the service worker serves the cached shell and the app reopens in
+  // the editor with the saved deck read back from IndexedDB.
+  await expect(page.getByTestId('editor')).toBeVisible()
+  await expect(page.getByTestId('stage')).toHaveCount(0)
+  await expect(page.getByTestId('deck-count')).toContainText('3 of 12')
+  await expect(page.getByTestId('deck-item-0')).toContainText('What is hiding?')
+  await expect(page.getByTestId('save-status')).toContainText('Saved on this device')
+
+  // Presenting still works with no network: the sample picture comes from cache.
+  await page.getByTestId('present-button').click()
   await expect(page.getByTestId('stage')).toBeVisible()
-  await expect(page.getByRole('img', { name: 'Picture for the guessing activity' })).toBeVisible()
+  const offlinePicture = page.getByRole('img', { name: 'Picture for the guessing activity' })
+  await expect(offlinePicture).toBeVisible()
+  await expect.poll(() => offlinePicture.evaluate((node: HTMLImageElement) => node.naturalWidth)).toBe(1200)
   await page.getByTestId('reveal-next').click()
-  await expect(page.getByTestId('stage-progress')).toContainText('2 of 16 revealed')
+  await expect(page.getByTestId('stage-progress')).toContainText('1 of 16 revealed')
   await context.setOffline(false)
 })
 
