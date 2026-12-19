@@ -1,6 +1,6 @@
 # Handoff — Uncover v1.0.0 (release candidate)
 
-This file records what has actually been verified and what has not. Nothing is published yet.
+This file records what has actually been verified and what has not. The web app is live on GitHub Pages; the desktop installers have not been released yet (no Release or tag has been published).
 
 ## Verified in this workspace
 
@@ -13,7 +13,8 @@ This file records what has actually been verified and what has not. Nothing is p
 | Worker preview | Front page: hero, **one-click installer panel** (Windows / macOS / Linux cards with "Matches this device" badge, Intel `.dmg` and `.deb` links), the new **"See it in action" gallery** with three real app screenshots (`public/screenshots/stage.jpg`, `editor.jpg`, `phone.jpg`, captured from the production build by `scripts/capture-screenshots.mjs`) and the privacy strip render on desktop and phone viewports with no console, page or layout errors and no horizontal overflow |
 | Worker preview — workspace | With the sample deck open, the installer panel also renders full width below the workspace (desktop and phone, no overlap with the deck panel, no console errors) |
 | Playwright, updated tests re-run locally | `first launch…` (now also checks the three gallery images load and none fail) and `deck persists…` (now also checks the installer panel and hrefs with a deck open) pass in headless Chromium against the production build |
-| GitHub Pages site | Owner confirmed CI is green and `https://purysho.github.io/Uncover/` loads; reading the live page on 19 Dec 2026 showed the installer panel with the five direct asset links and the "Matches this device" badge. The screenshot gallery was added after that and is not yet on the live site until pushed |
+| GitHub Pages site | Live on 19 Dec 2026: `https://purysho.github.io/Uncover/` shows the one-click installer panel and the "See it in action" gallery, and the three gallery images at `/Uncover/screenshots/{stage,editor,phone}.jpg` return HTTP 200 with the same sizes as `public/screenshots/` |
+| Repository README | Rewritten so the GitHub repo home page starts with the five desktop download links, the in-browser link and the three real app screenshots (relative paths into `public/screenshots/`, so they render once this README is pushed). Not yet viewed on GitHub |
 | Lockfile | `package-lock.json` regenerated against the current `package.json` |
 
 ## Not yet verified
@@ -24,7 +25,7 @@ This file records what has actually been verified and what has not. Nothing is p
 | `npm run test:e2e` (Playwright, 13 tests) | Owner reported CI green after the upload/grid test fix. The two tests edited for the gallery/installer checks were re-run locally today (2 passed, 2.6 s); the other 11 were last confirmed green by the owner's CI run. |
 | Answer panel / completion / timer / import-export in the live preview | Not individually confirmed in the preview tool; covered by the Playwright suite instead. |
 | `npm run desktop`, `desktop:smoke`, `desktop:dist` | Not attempted (Electron binary and packaging tools were not installed here). |
-| Release assets and download URLs | Not yet published from this workspace: the installer links only resolve once the `v1.0.0` release with the five assets exists. |
+| Release assets and download URLs | **No Release exists yet** — `https://github.com/purysho/Uncover/releases` showed "There aren't any releases here" and `releases/latest/download/Uncover-Windows-x64.exe` returned HTTP 404 on 19 Dec 2026. The installer links only resolve once the `v1.0.0` release with the five assets exists. |
 
 ## Publishing checklist for the owner
 

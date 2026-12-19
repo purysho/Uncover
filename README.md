@@ -11,22 +11,39 @@ Uncover is a local-first, installable progressive image-reveal activity for clas
 ## Try it
 
 - **In the browser:** <https://purysho.github.io/Uncover/>
-- **On the desktop:** the front page of Uncover has one-click install buttons for Windows, macOS and Linux that link straight to the installer, plus a **See it in action** gallery of real screenshots from the app (stage, editor and phone). The installer panel also stays on the main page below the workspace once you have pictures in your deck. You can also download from [Releases](https://github.com/purysho/Uncover/releases/latest):
-  - `Uncover-Windows-x64.exe` (Windows 10/11, 64-bit)
-  - `Uncover-macOS-arm64.dmg` (Apple Silicon)
-  - `Uncover-macOS-x64.dmg` (Intel)
-  - `Uncover-Linux-x64.AppImage` (most distributions)
-  - `Uncover-Linux-x64.deb` (Debian/Ubuntu)
+- **On the desktop:** download an installer below, or use the one-click install buttons on the front page of Uncover.
 
-The buttons detect the visitor's system (Windows, macOS or Linux) and highlight the matching one. On a Mac the main button picks the Apple Silicon or Intel download automatically, with the other one offered just below; Linux offers the `.deb` package alongside the AppImage.
+### Download
 
-> **Status: release candidate (v1.0.0).** The site and installers are built by the workflows in this repository but have not yet been published or verified live. The installer buttons always link straight to `releases/latest/download/…`, so they start working as soon as the **Desktop installers** workflow has published the `v1.0.0` release (pushing the tag `v1.0.0` starts it). To show a “still being published” notice next to the buttons instead, set the repository variable `UNCOVER_DOWNLOADS_READY` to `false`. See [HANDOFF.md](HANDOFF.md) for exactly what has and has not been verified.
+| Windows | macOS | Linux |
+| :---: | :---: | :---: |
+| **[Download for Windows](https://github.com/purysho/Uncover/releases/latest/download/Uncover-Windows-x64.exe)**<br>`.exe` · Windows 10/11, 64-bit | **[Apple Silicon](https://github.com/purysho/Uncover/releases/latest/download/Uncover-macOS-arm64.dmg)**<br>`.dmg` · M1, M2, M3, M4 and newer<br>[Intel Mac](https://github.com/purysho/Uncover/releases/latest/download/Uncover-macOS-x64.dmg) · `.dmg` | **[Download for Linux](https://github.com/purysho/Uncover/releases/latest/download/Uncover-Linux-x64.AppImage)**<br>`.AppImage` · most distributions<br>[`.deb` package](https://github.com/purysho/Uncover/releases/latest/download/Uncover-Linux-x64.deb) · Ubuntu / Debian |
+
+The desktop app works offline and keeps every picture on that device. Installers are unsigned for now, so Windows SmartScreen or macOS Gatekeeper may ask you to confirm. All downloads, release notes and `SHA256SUMS.txt` checksums are on the [Releases page](https://github.com/purysho/Uncover/releases/latest).
+
+> **Status: release candidate (v1.0.0) — no Release has been published yet.** The download links above always point at `releases/latest/download/…`, so they show “Not Found” until the **Desktop installers** workflow has published the `v1.0.0` release (pushing the tag `v1.0.0` starts it). The web app at <https://purysho.github.io/Uncover/> is already live. See [HANDOFF.md](HANDOFF.md) for exactly what has and has not been verified.
+
+On the Uncover front page the install buttons detect the visitor's system (Windows, macOS or Linux) and highlight the matching one. On a Mac the main button picks the Apple Silicon or Intel download automatically, with the other one offered just below; Linux offers the `.deb` package alongside the AppImage.
+
+### See it in action
+
+Real screenshots of the app, captured from the production build:
+
+<p align="center">
+  <img src="public/screenshots/stage.jpg" width="49%" alt="Uncover stage: the red bicycle picture partly uncovered behind dark tiles, a hint underneath and the reveal controls below.">
+  <img src="public/screenshots/editor.jpg" width="49%" alt="Uncover editor: a deck of three sample pictures, the bicycle picture preview and its settings.">
+</p>
+<p align="center">
+  <img src="public/screenshots/phone.jpg" width="26%" alt="Uncover on a phone: the bicycle picture partly uncovered, the hint showing, and the reveal controls arranged for touch.">
+</p>
+
+**Stage:** one tile at a time · **Editor:** your deck, clues and reveal setup · **Phone:** tap to reveal
 
 ## First steps in the app
 
 1. Open Uncover. The front page offers one-click installer buttons for Windows, macOS and Linux, a one-click sample (a bicycle, an apple or a fire engine) or you can add your own pictures.
 2. Add JPG, PNG or WebP pictures (up to 10 MB each, 12 pictures per deck). Large pictures are resized to 1920 px on the longest side and re-encoded on your device.
-3. Choose a grid (3×3, 4×4 or 5×5) and a reveal mode: manual, random with a visible seed, or timed (3–30 seconds between reveals).
+3. Choose a grid (2×2 up to 6×6) and a reveal mode: manual, random with a visible seed, or timed (3–30 seconds between reveals).
 4. Press **Start presenting**. Click or tap tiles, or use the keyboard.
 5. Use **Answers** to show the title and picture description, and **Help** for the full shortcut list.
 
