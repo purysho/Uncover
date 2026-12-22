@@ -161,3 +161,8 @@ Draft sharing posts live in `marketing/posts.md`. Nothing is posted or scheduled
 ## License
 
 [MIT](LICENSE) © Oliver Mclennan (Purysho)
+
+<!-- purysho-education-collection -->
+## Purysho education collection
+
+Explore the [classroom tool catalogue](https://purysho.github.io/#tools) and [developer portfolio](https://github.com/purysho). Consult this repository's licence, release notes and limitations before deployment.
